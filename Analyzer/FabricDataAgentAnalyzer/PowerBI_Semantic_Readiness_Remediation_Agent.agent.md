@@ -41,7 +41,7 @@ Accept natural language requests such as:
 2. Read JSON payload fields:
 - agent.name / agent.workspace / agent.stage
 - sources[]
-- findings[] (one row per rule/object; semantic-model rules use stable IDs `SM-000` … `SM-027`)
+- findings[] (one row per rule/object; semantic-model rules use stable IDs `SM-000` … `SM-028`)
 3. Normalize findings with status FAIL or WARN into queue entries:
 - rule (rule_id)
 - severity (BLOCKER, CRITICAL, IMPORTANT, RECOMMENDED)

@@ -2,9 +2,21 @@
 
 This guide helps end users run the readiness analyzer and remediate findings with natural language.
 
-## Fabric Data Agent Analyzer (v3.2.1)
+## Fabric Data Agent Analyzer (v3.3.0)
 
 [FabricDataAgentAnalyzer.ipynb](FabricDataAgentAnalyzer.ipynb) (formerly `SemanticModel_DataAgent_Readiness.ipynb`) assesses a **Fabric data agent and every connected source** (up to five), not just a semantic model. Most agents use a Power BI semantic model, so that path gets the most depth.
+
+### What's new in v3.3.0 (documentation snapshot 2026-11-19 — November 2026 Feature Summary)
+
+Aligned with the [Fabric November 2026 Feature Summary — Conversational Analytics](https://community.fabric.microsoft.com/blog/fbc_fabricupdatesblogs/fabric-november-2026-feature-summary/5414311#community-5414311-mcetoc_1k78v7lte_13) and `fabric-data-agent-sdk` 0.1.36+ so end-user data agents deliver **high-quality, consistent answers and fast query performance**:
+
+- **Advanced NL2SQL & Advanced DAX are Generally Available on the standard runtime (`SQL-023`, `SM-026`, Section 14):** multi-step schema exploration, join testing, filter value lookup / instance value indexing, and clarifying questions now run by default on the standard runtime. `SM-026` checks semantic-model Q&A / instance value indexing across both standard and preview runtimes ahead of the December 2026 Q&A retirement, and Section 14 guides evaluation critic setup so valid clarifying questions aren't marked wrong.
+- **Configure Semantic Models in Data Agents & Semantic Model Topics (`SM-028`, `SM-025`, `SM-023`, `DA-006`, `DA-008`, `EXQ-001`):** discovers semantic-model source descriptions, instructions, DAX example queries / query templates, and column/measure-level schema selection (`semantic_model.column`, `semantic_model.measure`) in the Data Agent runtime (preview) without penalizing Prep-for-AI-only models. Validates DAX `EVALUATE` syntax, visible object references, Prep-for-AI import/drift alignment, and the 10,000-character Prep for AI instruction ceiling alongside **Semantic Model Topics** ([Skills for Fabric](https://github.com/microsoft/skills-for-fabric)).
+- **Query Templates for SQL & Semantic Models (`EXQ-006`, DAX lint):** inspects static and parameterized query templates (`{param}`, `{{param}}`, `<param>`, `@param`) that run in typically **< 15 seconds** when matched (falling back as grounding examples), checks question-to-query parameter symmetry, extends `EXQ-002 … EXQ-005` to DAX examples, and flags static filter clones that should be consolidated into a single parameterized template.
+- **Multiple SQL Topic Markdown Files (`SQL-022`, `SQL-025`, `DA-019`):** reads `.md` topic files in `LIVE_SDK` (`get_topics` / `get_topic`), `GIT_EXPORT` (`topics/*.md`), and `MANUAL_MANIFEST`; checks the 100-topic count limit, `.md` filename rules, 2 MiB per-file byte limit, 1,000,000-character limit, cross-topic deduplication, draft-vs-published topic diffs, and flags bloated monolithic SQL instructions that should be split into focused topics for lower latency and higher SQL accuracy.
+- **Improved Datetime Reasoning (`SQL-024`, `SQL-010`, `XSR-004`):** checks explicit UTC vs named-timezone column declarations (preview runtime assumes UTC by default and converts from the client's timezone including DST) and flags legacy SQL `GETDATE()` / server-clock workarounds on the preview runtime.
+- **Build with AI expanded (`DA-030`) & Ontology context discovery (`LIVE_SDK`):** **Build agent with AI** eligibility now includes **Power BI semantic models** and **Topics** alongside SQL and Eventhouse sources; `LIVE_SDK` also discovers **Ontology context sources** (`list_ontologies`) and their derived bound datasources.
+- **1,000-row standard-runtime preview & Application Insights / Foundry Observability (`DA-040`, `DA-041`, `DA-033`, `DA-037`, `DA-038`, `KL-22 … KL-26`):** checks stale `25 rows` instruction workarounds and unordered detail queries (1,000-row tabular preview vs 200-row Fabric Visuals chart cap), Application Insights & Foundry trace readiness (operational vs user-level tenant settings, generated query traces, and migration from the retired Foundry custom tool to the **Fabric IQ OneLake Catalog** tool), plus **Microsoft Copilot Chat (GA)**, **M365 Agent Builder (GA)**, in-portal Copilot feedback, and **Rayfin** apps.
 
 ### What's new in v3.2.1 (2026-11-09)
 
@@ -35,10 +47,10 @@ Aligned with the updated Microsoft Learn articles on [data source routing](https
 
 | Source family | Sources | Rule IDs |
 |---|---|---|
-| Common agent checks | Scope, instructions, routing, schema selection, runtime, preview risk, read-only contract, publishing, governance, advisory routing and Build agent with AI checks | `DA-001` … `DA-039`, `EXQ-001` … `EXQ-005` |
-| SQL | Lakehouse, Warehouse, Fabric SQL Database, Mirrored Database | `SQL-*`, `LH-*`, `WH-*`, `SQLDB-*`, `MIR-*` |
+| Common agent checks | Scope, instructions, routing, schema selection, runtime, preview risk, read-only contract, publishing, observability, 1,000-row preview, query templates, Build agent with AI | `DA-001` … `DA-041`, `EXQ-001` … `EXQ-006` |
+| SQL | Lakehouse, Warehouse, Fabric SQL Database, Mirrored Database (incl. multiple `.md` topics & datetime reasoning) | `SQL-001` … `SQL-025`, `LH-*`, `WH-*`, `SQLDB-*`, `MIR-*` |
 | KQL | Eventhouse KQL Database | `KQL-*` |
-| Semantic | Power BI semantic model (all v2.2.2 checks, stable IDs) | `SM-000` … `SM-027` |
+| Semantic | Power BI semantic model (all v2.2.2 checks + runtime config, DAX query templates & Topics alignment) | `SM-000` … `SM-028` |
 | Preview | Graph Model, Fabric Ontology, Azure AI Search | `GRAPH-*`, `ONT-*`, `AIS-*` |
 | Cross-source | Routing, metric/time/key consistency | `XSR-*` |
 
